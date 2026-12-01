@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Реестр студентов</title>
+  <style>
+    :root { --navy:#102a43; --blue:#1769aa; --blue-pale:#edf5fb; --ink:#203344; --muted:#718096; --line:#e4eaf0; --canvas:#f4f7fa; --white:#fff; --green:#237a57; --danger:#b44141; --shadow:0 12px 32px rgba(16,42,67,.10); }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--canvas); color:var(--ink); font:14px/1.5 "Segoe UI",Arial,sans-serif; }
+    button,input,select,textarea { font:inherit; }
+    button { cursor:pointer; }
+    [hidden] { display:none!important; }
+    .topbar { height:72px; display:flex; align-items:center; justify-content:space-between; padding:0 40px; color:white; background:var(--navy); }
+    .brand { display:flex; align-items:center; gap:13px; }
+    .brand-mark { width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:9px;color:#d7ecfb;font-size:19px;font-weight:700; }
+    .brand-name { font-size:15px;font-weight:650; } .brand-caption { color:#b7c8d8;font-size:11px; }
+    .top-actions { display:flex;align-items:center;gap:12px; }.top-user { text-align:right;font-size:12px; }.top-user strong { display:block;font-size:13px; }
+    .avatar { width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#31546e;font-weight:700; }
+    main { width:min(1240px,calc(100% - 64px));margin:28px auto 56px; }
+    .section-nav { display:flex;gap:5px;margin-bottom:24px;border-bottom:1px solid var(--line); }
+    .section-tab { position:relative;padding:10px 15px 12px;border:0;color:var(--muted);background:transparent;font-weight:600; }.section-tab.active { color:var(--blue); }.section-tab.active:after { content:"";position:absolute;right:12px;bottom:-1px;left:12px;height:2px;background:var(--blue); }
+    .page-heading { display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:25px; }
+    .eyebrow { margin:0 0 5px;color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase; }
+    h1 { margin:0;color:var(--navy);font-size:27px; }.subtitle { margin:7px 0 0;color:var(--muted); }
+    .primary-btn,.secondary-btn,.small-btn { min-height:42px;padding:0 16px;border:0;border-radius:7px;font-weight:600; }.primary-btn { display:inline-flex;align-items:center;justify-content:center;gap:8px;color:white;background:var(--blue); }.primary-btn:hover { background:#10598f; }.secondary-btn { border:1px solid #dce4eb;color:#526476;background:white; }.small-btn { min-height:33px;padding:0 11px;border:1px solid #dce4eb;color:#526476;background:white;font-size:12px; }.small-btn.danger { color:var(--danger); }
+    .stats { display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:23px; }.stat-card { display:flex;justify-content:space-between;align-items:center;padding:19px 21px;border:1px solid var(--line);border-radius:10px;background:white; }.stat-label { color:var(--muted);font-size:12px; }.stat-value { margin-top:4px;color:var(--navy);font-size:25px;font-weight:700; }.stat-icon { width:42px;height:42px;display:grid;place-items:center;border-radius:10px;color:var(--blue);background:var(--blue-pale);font-size:18px;font-weight:700; }
+    .registry,.faculty-card,.user-card { border:1px solid var(--line);border-radius:10px;background:white; }.registry { overflow:hidden; }.registry-head { padding:19px 22px 0; }.registry-title-row { display:flex;justify-content:space-between; }.record-count { color:var(--muted);font-size:12px; }
+    .toolbar { display:flex;gap:11px;margin:16px 0; }.search-wrap { position:relative;flex:1; }.search-icon { position:absolute;top:10px;left:12px;color:#8a9aaa; }.search-input,.filter-select,.field input,.field select,.field textarea { height:39px;width:100%;border:1px solid #dce4eb;border-radius:6px;outline:none;color:var(--ink);background:white; }.search-input { padding:0 12px 0 36px; }.filter-select { width:190px;padding:0 11px; }.field textarea { height:72px;padding:8px 10px;resize:vertical; }
+    .table-wrap { overflow-x:auto; }table { width:100%;border-collapse:collapse;text-align:left; }th { height:39px;padding:0 18px;background:#f8fafc;color:#758596;font-size:10px;text-transform:uppercase;letter-spacing:.07em; }td { padding:13px 18px;border-top:1px solid #edf1f4;font-size:12px; }.person-cell { display:flex;align-items:center;gap:11px;min-width:205px; }.person-photo { width:38px;height:38px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:8px;color:#456b89;background:#eaf1f6;font-weight:700; }.person-photo img { width:100%;height:100%;object-fit:cover; }.person-name { color:var(--navy);font-weight:650; }.person-meta { color:#8291a0;font-size:11px; }.funding { display:inline-block;padding:4px 9px;border-radius:20px;background:#f0f3f6;font-size:11px;white-space:nowrap; }.funding.grant { color:var(--green);background:#eaf5ef; }
+    .icon-btn { width:31px;height:31px;border:1px solid transparent;border-radius:6px;color:#6d7f90;background:transparent;font-size:15px; }.icon-btn:hover { border-color:var(--line);background:#f7fafc; }.icon-btn.danger:hover { color:var(--danger);background:#fff6f5; }.row-actions { display:flex;justify-content:flex-end;gap:5px; }
+    .empty-state,.faculty-empty { padding:40px 20px;color:var(--muted);text-align:center; }.faculty-empty { border:1px dashed #cbd6df;border-radius:10px;background:white; }.faculty-empty strong { display:block;color:var(--navy); }
+    .privacy-note { color:#8492a0;font-size:11px; }footer { padding:0 20px 24px;color:#8492a0;font-size:11px;text-align:center; }
+    .modal-backdrop { position:fixed;z-index:5;inset:0;display:grid;place-items:center;padding:18px;background:rgba(13,30,45,.52); }.modal { width:min(620px,100%);max-height:92vh;overflow-y:auto;border-radius:11px;background:white;box-shadow:var(--shadow); }.small-modal { width:min(440px,100%); }
+    .modal-header { display:flex;justify-content:space-between;padding:22px 24px 17px;border-bottom:1px solid var(--line); }.modal-header h2 { margin:0;color:var(--navy);font-size:18px; }.modal-caption { margin-top:4px;color:var(--muted);font-size:12px; }.close-btn { width:30px;height:30px;border:0;border-radius:5px;color:#708191;background:transparent;font-size:21px; }
+    form { padding:19px 24px 22px; }.photo-picker { display:flex;align-items:center;gap:14px;margin-bottom:20px; }.photo-preview { width:58px;height:58px; }.photo-help { color:var(--muted);font-size:11px; }.upload-label { display:inline-block;margin-top:4px;color:var(--blue);font-size:12px;font-weight:600;cursor:pointer; }.upload-label input { display:none; }
+    .form-grid { display:grid;grid-template-columns:1fr 1fr;gap:15px 14px; }.field { display:flex;flex-direction:column;gap:6px; }.field.full { grid-column:1/-1; }.field label { color:#46596b;font-size:12px;font-weight:600; }.field input:focus,.field select:focus,.field textarea:focus,.search-input:focus,.filter-select:focus { border-color:#75a9d0;box-shadow:0 0 0 3px rgba(23,105,170,.1); }
+    .form-error,.violation-error { min-height:17px;margin-top:10px;color:var(--danger);font-size:12px; }.modal-actions { display:flex;justify-content:flex-end;gap:9px;margin-top:6px; }
+    .faculty-list,.users-list { display:grid;gap:14px; }.faculty-card,.user-card { padding:19px 21px; }.faculty-head,.user-head { display:flex;justify-content:space-between;align-items:flex-start;gap:12px; }.faculty-name,.user-name { color:var(--navy);font-size:15px;font-weight:650; }.faculty-count,.user-meta { color:var(--muted);font-size:11px; }.faculty-actions,.user-actions { display:flex;gap:7px; }.group-list { display:flex;flex-wrap:wrap;gap:8px;margin-top:15px; }.group-chip { display:inline-flex;align-items:center;gap:7px;padding:5px 7px 5px 10px;border:1px solid #e4eaf0;border-radius:6px;background:#f8fafc;font-size:12px; }.group-chip .icon-btn { width:21px;height:21px;font-size:14px; }
+    .violations-section { margin-top:21px;padding-top:17px;border-top:1px solid var(--line); }.violations-section h3 { margin:0;color:var(--navy); }.violations-hint { margin:4px 0 13px;color:var(--muted);font-size:11px; }.violation-list { display:grid;gap:9px; }.violation-card { padding:11px 12px;border:1px solid var(--line);border-radius:7px;background:#fbfcfd; }.violation-card-head { display:flex;justify-content:space-between;gap:10px; }.violation-description { white-space:pre-wrap;overflow-wrap:anywhere; }.violation-date { margin-top:5px;color:var(--muted);font-size:10px; }.violation-attachment { display:inline-flex;margin-top:8px;color:var(--blue);font-size:11px;text-decoration:none; }.violation-composer { display:grid;gap:8px;margin-top:12px; }.violation-composer label { color:#46596b;font-size:12px;font-weight:600; }.violation-empty { padding:12px;border:1px dashed #d5dee6;border-radius:7px;color:var(--muted);font-size:11px;text-align:center; }
+    .toast { position:fixed;z-index:8;right:24px;bottom:24px;padding:12px 16px;border-radius:7px;color:white;background:var(--navy);box-shadow:var(--shadow); }.role-badge { display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;background:#edf2f6;color:#526476; }.role-badge.main { color:#7a5420;background:#fff3d9; }.role-badge.admin { color:var(--green);background:#eaf5ef; }
+    .auth-shell { min-height:100vh;display:grid;place-items:center;padding:20px; }.auth-card { width:min(430px,100%);padding:28px;border:1px solid var(--line);border-radius:12px;background:white;box-shadow:var(--shadow); }.auth-card h1 { margin:0 0 6px;font-size:24px; }.auth-card .subtitle { margin-bottom:18px; }.auth-tabs { display:grid;grid-template-columns:1fr 1fr;margin-bottom:18px;border:1px solid var(--line);border-radius:7px;overflow:hidden; }.auth-tab { height:38px;border:0;background:white;color:var(--muted); }.auth-tab.active { color:var(--blue);background:var(--blue-pale);font-weight:650; }.auth-card .field { margin-bottom:12px; }.auth-card .primary-btn { width:100%; }.auth-error { min-height:18px;color:var(--danger);font-size:12px; }
+    @media(max-width:700px){.topbar{height:62px;padding:0 18px}.brand-caption,.top-user{display:none}main{width:calc(100% - 32px);margin-top:20px}.page-heading{align-items:flex-start}.stats{gap:9px}.stat-card{padding:13px 11px}.stat-icon{display:none}.toolbar{flex-direction:column}.filter-select{width:100%}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.faculty-head,.user-head{flex-direction:column}.faculty-actions,.user-actions{width:100%}.faculty-actions .small-btn,.user-actions .small-btn{flex:1}.modal-header{padding-right:18px;padding-left:18px}form{padding:17px 18px 20px}}
+  </style>
+</head>
+<body>
+  <div id="authView" class="auth-shell" hidden>
+    <section class="auth-card">
+      <h1 id="authTitle">Вход в реестр</h1>
+      <p class="subtitle" id="authSubtitle">Используйте предоставленный логин и пароль</p>
+      <div class="auth-tabs" id="authTabs"><button class="auth-tab active" type="button" data-auth="login">Вход</button><button class="auth-tab" type="button" data-auth="register">Регистрация</button></div>
+      <form id="authForm">
+        <div class="field" id="fullNameField" hidden><label for="authFullName">ФИО</label><input id="authFullName" maxlength="100"></div>
+        <div class="field"><label for="authUsername">Логин</label><input id="authUsername" maxlength="60" autocomplete="username" required></div>
+        <div class="field"><label for="authPassword">Пароль</label><input id="authPassword" type="password" minlength="8" autocomplete="current-password" required></div>
+        <div class="auth-error" id="authError"></div>
+        <button class="primary-btn" type="submit" id="authSubmit">Войти</button>
+      </form>
+    </section>
+  </div>
+
+  <div id="appView" hidden>
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">У</div><div><div class="brand-name">Университет · Учёт студентов</div><div class="brand-caption">Информационная система управления данными</div></div></div>
+      <div class="top-actions"><div class="top-user"><strong id="currentUserName"></strong><span id="currentUserRole"></span></div><div class="avatar" id="currentUserInitial">А</div><button class="small-btn" id="logoutBtn" type="button">Выйти</button></div>
+    </header>
+    <main>
+      <nav class="section-nav" id="sectionNav">
+        <button class="section-tab active" type="button" data-view="studentsView">Студенты</button>
+        <button class="section-tab" type="button" data-view="facultiesView">Факультеты и группы</button>
+        <button class="section-tab" id="usersTab" type="button" data-view="usersView" hidden>Пользователи</button>
+      </nav>
+      <div id="studentsView">
+        <section class="page-heading"><div><p class="eyebrow">Учебный отдел</p><h1>Реестр студентов</h1><p class="subtitle">Сведения о студентах университета и форме обучения</p></div><button class="primary-btn" id="addStudent" type="button">+ Добавить студента</button></section>
+        <section class="stats"><article class="stat-card"><div><div class="stat-label">Всего студентов</div><div class="stat-value" id="totalCount">0</div></div><div class="stat-icon">▤</div></article><article class="stat-card"><div><div class="stat-label">Обучаются на гранте</div><div class="stat-value" id="grantCount">0</div></div><div class="stat-icon">✓</div></article><article class="stat-card"><div><div class="stat-label">Контракт и супер-контракт</div><div class="stat-value" id="contractCount">0</div></div><div class="stat-icon">▧</div></article></section>
+        <section class="registry"><div class="registry-head"><div class="registry-title-row"><h2>Список студентов</h2><span class="record-count" id="visibleCount">0 записей</span></div><div class="toolbar"><div class="search-wrap"><span class="search-icon">⌕</span><input class="search-input" id="searchInput" type="search" placeholder="Поиск по имени, факультету или группе"></div><select class="filter-select" id="fundingFilter"><option value="">Все формы обучения</option><option value="contract">Контракт</option><option value="super-contract">Супер-контракт</option><option value="grant">Грант</option></select></div></div><div class="table-wrap"><table id="studentTable"><thead><tr><th>Студент</th><th>Факультет</th><th>Группа</th><th>Форма обучения</th><th>Дата рождения</th><th></th></tr></thead><tbody id="studentRows"></tbody></table><div class="empty-state" id="emptyState"><strong>Записей пока нет</strong><div>Добавьте первого студента.</div></div></div></section>
+      </div>
+      <section id="facultiesView" hidden><section class="page-heading"><div><p class="eyebrow">Структура университета</p><h1>Факультеты и группы</h1><p class="subtitle">Управляйте списками, доступными при оформлении студентов</p></div><button class="primary-btn" id="addFaculty" type="button">+ Добавить факультет</button></section><div class="faculty-list" id="facultyList"></div></section>
+      <section id="usersView" hidden><section class="page-heading"><div><p class="eyebrow">Управление доступом</p><h1>Зарегистрированные пользователи</h1><p class="subtitle">Только главный администратор может выдавать права и менять пароли</p></div></section><div class="users-list" id="usersList"></div></section>
+      <p class="privacy-note">Данные защищённо сохраняются на сервере и доступны после входа в систему.</p>
+    </main>
+    <footer>Система учёта студентов · Для служебного использования</footer>
+  </div>
+
+  <div class="modal-backdrop" id="studentModal" hidden><section class="modal"><div class="modal-header"><div><h2 id="studentModalTitle">Добавить студента</h2><div class="modal-caption">Заполните сведения для реестра</div></div><button class="close-btn" id="closeStudentModal" type="button">×</button></div><form id="studentForm">
+    <div class="photo-picker"><div class="person-photo photo-preview" id="photoPreview">Фото</div><div><div class="photo-help">JPG, PNG или WebP, до 5 МБ</div><label class="upload-label">Выбрать фотографию<input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp"></label></div></div>
+    <div class="form-grid">
+      <div class="field"><label for="firstName">Имя *</label><input id="firstName" required maxlength="60"></div><div class="field"><label for="lastName">Фамилия *</label><input id="lastName" required maxlength="60"></div>
+      <div class="field"><label for="birthDate">Дата рождения *</label><input id="birthDate" type="date" required></div><div class="field"><label for="gender">Пол *</label><select id="gender" required><option value="">Выберите</option><option>Мужской</option><option>Женский</option></select></div>
+      <div class="field"><label for="facultySelect">Факультет *</label><select id="facultySelect" required></select></div><div class="field"><label for="groupSelect">Группа *</label><select id="groupSelect" required></select></div>
+      <div class="field full"><label for="fundingSelect">Форма обучения *</label><select id="fundingSelect" required><option value="">Выберите</option><option value="contract">Контракт</option><option value="super-contract">Супер-контракт</option><option value="grant">Грант</option></select></div>
+    </div>
+    <section class="violations-section" id="violationsSection" hidden><h3>Нарушения</h3><p class="violations-hint">Описание сохраняется вместе с карточкой студента.</p><div class="violation-list" id="violationList"></div><div class="violation-composer"><label for="violationDescription">Описание нарушения *</label><textarea id="violationDescription" maxlength="1000"></textarea><label class="upload-label">Прикрепить документ или фото<input id="violationFile" type="file" accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp"></label><span id="violationFileName" style="color:#718096;font-size:11px">Файл не выбран (до 2 МБ)</span><div class="violation-error" id="violationError"></div><button class="secondary-btn" id="addViolation" type="button">Добавить нарушение</button></div></section>
+    <div class="form-error" id="studentError"></div><div class="modal-actions"><button class="secondary-btn" id="cancelStudentModal" type="button">Отмена</button><button class="primary-btn" type="submit" id="saveStudent">Сохранить данные</button></div>
+  </form></section></div>
+
+  <div class="modal-backdrop" id="structureModal" hidden><section class="modal small-modal"><div class="modal-header"><div><h2 id="structureTitle">Добавить факультет</h2><div class="modal-caption" id="structureCaption"></div></div><button class="close-btn" id="closeStructureModal" type="button">×</button></div><form id="structureForm"><div class="field"><label id="structureLabel" for="structureName">Название *</label><input id="structureName" maxlength="100" required></div><div class="form-error" id="structureError"></div><div class="modal-actions"><button class="secondary-btn" id="cancelStructureModal" type="button">Отмена</button><button class="primary-btn" type="submit">Сохранить</button></div></form></section></div>
+
+  <div class="modal-backdrop" id="passwordModal" hidden><section class="modal small-modal"><div class="modal-header"><div><h2 id="passwordTitle">Изменить пароль</h2><div class="modal-caption">Пароль получит пользователь при следующем входе</div></div><button class="close-btn" id="closePasswordModal" type="button">×</button></div><form id="passwordForm"><div class="field"><label for="newPassword">Новый пароль *</label><input id="newPassword" type="password" minlength="8" required></div><div class="form-error" id="passwordError"></div><div class="modal-actions"><button class="secondary-btn" id="cancelPasswordModal" type="button">Отмена</button><button class="primary-btn" type="submit">Сохранить пароль</button></div></form></section></div>
+  <div class="toast" id="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>
